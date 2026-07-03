@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+
+# Generated output files
+/assets/
+/*.md
+!/README.md
+/*.zip
+/*.docx
+/*.pdf
+/*.html

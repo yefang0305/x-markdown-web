@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>X-Markdown Web</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f8f5;
+        --panel: #ffffff;
+        --ink: #18201f;
+        --muted: #63706d;
+        --line: #d8dfd8;
+        --accent: #0d7c66;
+        --accent-ink: #ffffff;
+        --danger: #b3261e;
+        --shadow: 0 18px 45px rgba(31, 45, 39, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      main {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(24px, 4vw, 38px);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .status {
+        min-height: 36px;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.7);
+        white-space: nowrap;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 410px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .controls {
+        padding: 18px;
+      }
+
+      label {
+        display: block;
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        background: #fbfcfa;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 132px;
+        padding: 12px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      select {
+        height: 42px;
+        padding: 0 10px;
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      button {
+        width: 100%;
+        min-height: 46px;
+        border: 0;
+        border-radius: 8px;
+        color: var(--accent-ink);
+        background: var(--accent);
+        font: inherit;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+
+      .result {
+        margin-top: 16px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfcfa;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+        word-break: break-all;
+        white-space: pre-wrap;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .actions a,
+      .actions button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 150px;
+        min-height: 38px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .preview {
+        min-height: calc(100vh - 114px);
+        overflow: hidden;
+      }
+
+      .preview-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .preview-head strong {
+        font-size: 15px;
+      }
+
+      .preview-head span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      pre {
+        min-height: calc(100vh - 166px);
+        max-height: calc(100vh - 166px);
+        margin: 0;
+        padding: 18px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #202927;
+        background: #fff;
+        font: 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .error {
+        color: var(--danger);
+      }
+
+      @media (max-width: 860px) {
+        main {
+          width: min(100vw - 24px, 680px);
+          padding: 16px 0;
+        }
+
+        .topbar,
+        .workspace {
+          display: block;
+        }
+
+        .status {
+          margin-top: 12px;
+          white-space: normal;
+        }
+
+        .preview {
+          margin-top: 14px;
+          min-height: 420px;
+        }
+
+        pre {
+          min-height: 360px;
+          max-height: 60vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="topbar">
+        <h1>X-Markdown Web</h1>
+        <div class="status" id="status">等待链接</div>
+      </div>
+
+      <div class="workspace">
+        <section class="panel controls">
+          <form id="form">
+            <div class="field">
+              <label for="url">文章链接</label>
+              <textarea id="url" placeholder="粘贴公众号文章、X/Twitter status 或 X Article 链接"></textarea>
+            </div>
+
+            <div class="grid">
+              <div class="field">
+                <label for="kind">来源</label>
+                <select id="kind">
+                  <option value="auto">自动识别</option>
+                  <option value="wechat">微信公众号</option>
+                  <option value="x">X / Twitter</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="imageMode">图片</label>
+                <select id="imageMode">
+                  <option value="local">下载到本地</option>
+                  <option value="remote">保留远程链接</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="submit" type="submit">提取文章</button>
+          </form>
+
+          <div class="result" id="result">生成后的路径、图片数量和完整下载包会显示在这里。</div>
+          <div class="actions" id="actions" hidden>
+            <a id="download" href="#">下载完整包 .zip</a>
+            <a id="downloadEmbedded" href="#">下载内嵌图片 .md</a>
+            <a id="downloadDocx" href="#">下载 DOCX</a>
+            <a id="downloadHtml" href="#">下载 HTML</a>
+            <a id="downloadPdf" href="#">下载 PDF</a>
+            <button id="copy" type="button">复制 Markdown</button>
+          </div>
+        </section>
+
+        <section class="panel preview">
+          <div class="preview-head">
+            <strong>Markdown 预览</strong>
+            <span id="meta">尚未生成</span>
+          </div>
+          <pre id="preview">粘贴链接后点击生成。</pre>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const form = document.querySelector("#form");
+      const statusEl = document.querySelector("#status");
+      const resultEl = document.querySelector("#result");
+      const previewEl = document.querySelector("#preview");
+      const metaEl = document.querySelector("#meta");
+      const actionsEl = document.querySelector("#actions");
+      const downloadEl = document.querySelector("#download");
+      const downloadEmbeddedEl = document.querySelector("#downloadEmbedded");
+      const downloadDocxEl = document.querySelector("#downloadDocx");
+      const downloadHtmlEl = document.querySelector("#downloadHtml");
+      const downloadPdfEl = document.querySelector("#downloadPdf");
+      const copyEl = document.querySelector("#copy");
+      const submitEl = document.querySelector("#submit");
+      const apiBase = location.protocol === "file:" ? "http://localhost:4377" : "";
+      let currentMarkdown = "";
+
+      function setBusy(isBusy) {
+        submitEl.disabled = isBusy;
+        submitEl.textContent = isBusy ? "提取中..." : "提取文章";
+      }
+
+      function setStatus(text, isError = false) {
+        statusEl.textContent = text;
+        statusEl.classList.toggle("error", isError);
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        setStatus("正在抓取并转换");
+        actionsEl.hidden = true;
+        resultEl.classList.remove("error");
+        resultEl.textContent = "脚本运行中，长文和多图文章可能需要等一会儿。";
+        previewEl.textContent = "";
+        currentMarkdown = "";
+
+        const payload = {
+          url: document.querySelector("#url").value.trim(),
+          kind: document.querySelector("#kind").value,
+          imageMode: document.querySelector("#imageMode").value,
+        };
+
+        try {
+          const response = await fetch(`${apiBase}/api/import`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json();
+          if (!data.ok) throw new Error(data.error || "生成失败");
+
+          currentMarkdown = data.markdown;
+          previewEl.textContent = currentMarkdown;
+          metaEl.textContent = `${data.kind === "wechat" ? "微信公众号" : "X/Twitter"} · ${data.result.images || 0} 张图片`;
+          resultEl.textContent = [
+            data.result.title || "已生成",
+            `Markdown：${data.relativeMarkdown}`,
+            `资源目录：${data.result.assets || "无"}`,
+          ].join("\n");
+          downloadEl.href = `${apiBase}/api/download-zip?path=${encodeURIComponent(data.result.markdown)}`;
+          downloadEmbeddedEl.href = `${apiBase}/api/download-embedded?path=${encodeURIComponent(data.result.markdown)}`;
+          downloadDocxEl.href = `${apiBase}/api/download-docx?path=${encodeURIComponent(data.result.markdown)}`;
+          downloadHtmlEl.href = `${apiBase}/api/download-html?path=${encodeURIComponent(data.result.markdown)}`;
+          downloadPdfEl.href = `${apiBase}/api/download-pdf?path=${encodeURIComponent(data.result.markdown)}`;
+          actionsEl.hidden = false;
+          setStatus("完成");
+        } catch (error) {
+          resultEl.classList.add("error");
+          resultEl.textContent = error.message === "Failed to fetch"
+            ? "没有连上本地服务。请先运行 npm start，并从 http://localhost:4377 打开页面。"
+            : error.message;
+          previewEl.textContent = "";
+          metaEl.textContent = "失败";
+          setStatus("生成失败", true);
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      copyEl.addEventListener("click", async () => {
+        if (!currentMarkdown) return;
+        await navigator.clipboard.writeText(currentMarkdown);
+        setStatus("已复制 Markdown");
+      });
+    </script>
+  </body>
+</html>
